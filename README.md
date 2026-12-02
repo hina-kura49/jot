@@ -68,7 +68,7 @@ Optional Vim keybindings (`NORMAL` / `INSERT`, motions like `b` and `o`) that ke
 **macOS**
 
 1. [Download the .dmg](https://github.com/hina-kura49/jot/releases/latest/download/Jot-macos-universal.dmg) and drag **Jot** into Applications.
-2. Jot isn't notarized by Apple yet, so the first time, **right-click Jot → Open** and confirm (or open it once, then System Settings → Privacy & Security → **Open Anyway**).
+2. Open Jot. It's signed with a Developer ID and notarized by Apple; the first time, macOS asks you to confirm opening an app downloaded from the internet.
 
 **Linux**
 
