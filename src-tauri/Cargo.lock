@@ -1950,7 +1950,7 @@ dependencies = [
 
 [[package]]
 name = "jot"
-version = "1.0.1"
+version = "1.0.2"
 dependencies = [
  "jot-core",
  "notify",
@@ -1969,7 +1969,7 @@ dependencies = [
 
 [[package]]
 name = "jot-core"
-version = "1.0.1"
+version = "1.0.2"
 dependencies = [
  "pulldown-cmark",
  "sha2 0.11.0",
