@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Background of the Jot DMG window. 660 x 432 points, the same as the window frame set in
+     src-tauri/tauri.conf.json (bundle.macOS.dmg). The title bar (about 30 points, depending on the macOS version) takes the top of the frame,
+     so the image always fills the whole content area; only its bottom strip goes unseen, so keep content above y = 395.
+     Jot.app sits at (165, 185) and the Applications link at (495, 185), with 128-point icons.
+     Re-render the images with: swift scripts/dmg/render-background.swift -->
+<svg xmlns="http://www.w3.org/2000/svg" width="660" height="432" viewBox="0 0 660 432">
+  <defs>
+    <!-- Soft blues from Jot's icon. -->
+    <linearGradient id="paper" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#d7ecff"/>
+      <stop offset="0.55" stop-color="#c3d8ff"/>
+      <stop offset="1" stop-color="#d9d0ff"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0.7"/>
+      <stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="deep" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#4f86f7" stop-opacity="0.35"/>
+      <stop offset="1" stop-color="#4f86f7" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="ink" x1="246" y1="0" x2="414" y2="0" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#5fa8ff"/>
+      <stop offset="1" stop-color="#1f55e0"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="660" height="432" fill="url(#paper)"/>
+  <ellipse cx="110" cy="60" rx="260" ry="170" fill="url(#glow)"/>
+  <ellipse cx="600" cy="370" rx="280" ry="190" fill="url(#deep)"/>
+  <!-- A light band behind the text -->
+  <rect x="120" y="296" width="420" height="78" rx="22" fill="#ffffff" fill-opacity="0.45" stroke="#ffffff" stroke-opacity="0.75"/>
+
+  <!-- Arrow from the app to Applications -->
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <g stroke="#ffffff" stroke-opacity="0.8" stroke-width="20">
+      <path d="M252 185 H400"/>
+      <path d="M376 160 L404 185 L376 210"/>
+    </g>
+    <g stroke="url(#ink)" stroke-width="12">
+      <path d="M252 185 H400"/>
+      <path d="M376 160 L404 185 L376 210"/>
+    </g>
+  </g>
+
+  <g font-family="Hiragino Sans, Helvetica Neue, sans-serif" text-anchor="middle">
+    <text x="330" y="330" font-size="18" font-weight="700" fill="#14203a">Jot を Applications フォルダへドラッグ</text>
+    <text x="330" y="356" font-size="15" font-weight="600" fill="#33415e">Drag Jot to the Applications folder</text>
+  </g>
+</svg>
