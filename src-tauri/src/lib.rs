@@ -70,6 +70,32 @@ fn capture_shortcut_error(state: State<'_, AppState>) -> Option<String> {
     state.shortcut_error.lock().ok().and_then(|e| e.clone())
 }
 
+/// Where Jot is running from, for the welcome guide's first check:
+/// "applications" (installed), "disk-image" (opened straight from the mounted DMG) or "elsewhere".
+#[tauri::command]
+fn app_location() -> &'static str {
+    std::env::current_exe().map(|exe| location_of(&exe)).unwrap_or("applications")
+}
+
+/// Classify the path of the running executable. Only macOS has a meaningful answer; elsewhere
+/// (AppImage, .deb) the guide treats Jot as installed.
+fn location_of(exe: &std::path::Path) -> &'static str {
+    if !cfg!(target_os = "macos") {
+        return "applications";
+    }
+    let path = exe.to_string_lossy();
+    if path.starts_with("/Volumes/") {
+        "disk-image"
+    } else if path.contains("/AppTranslocation/") {
+        // Gatekeeper runs an app that was never moved out of Downloads from a random read-only copy
+        "elsewhere"
+    } else if path.starts_with("/Applications/") || path.contains("/Applications/") {
+        "applications"
+    } else {
+        "elsewhere"
+    }
+}
+
 /// 終了の前の保存が終わった。exit が false のとき(保存できなかったとき)は終了をやめて、メインのウィンドウを出す
 #[tauri::command]
 fn finish_quit(app: AppHandle, state: State<'_, AppState>, exit: bool) {
@@ -200,11 +226,14 @@ fn build_menu(app: &AppHandle) -> tauri::Result<Menu<tauri::Wry>> {
 fn invoke_handler() -> impl Fn(tauri::ipc::Invoke) -> bool + Send + Sync + 'static {
     tauri::generate_handler![
         capture_shortcut_error,
+        app_location,
         finish_quit,
         print::print_page,
         export::save_html,
         vault::current_vault,
         vault::open_vault,
+        vault::suggested_vault,
+        vault::open_suggested_vault,
         vault::list_tree,
         vault::read_page,
         vault::write_page,
@@ -233,7 +262,7 @@ fn invoke_handler() -> impl Fn(tauri::ipc::Invoke) -> bool + Send + Sync + 'stat
 
 #[cfg(not(feature = "core"))]
 fn invoke_handler() -> impl Fn(tauri::ipc::Invoke) -> bool + Send + Sync + 'static {
-    tauri::generate_handler![capture_shortcut_error, finish_quit, print::print_page, export::save_html]
+    tauri::generate_handler![capture_shortcut_error, app_location, finish_quit, print::print_page, export::save_html]
 }
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
@@ -317,4 +346,27 @@ pub fn run() {
         #[cfg(not(target_os = "macos"))]
         let _ = (app, event);
     });
+}
+
+#[cfg(all(test, target_os = "macos"))]
+mod location_tests {
+    use super::location_of;
+    use std::path::Path;
+
+    #[test]
+    fn installed_copy_is_in_applications() {
+        assert_eq!(location_of(Path::new("/Applications/Jot.app/Contents/MacOS/jot")), "applications");
+        assert_eq!(location_of(Path::new("/Users/a/Applications/Jot.app/Contents/MacOS/jot")), "applications");
+    }
+
+    #[test]
+    fn copy_on_the_mounted_dmg_is_reported() {
+        assert_eq!(location_of(Path::new("/Volumes/Jot/Jot.app/Contents/MacOS/jot")), "disk-image");
+    }
+
+    #[test]
+    fn translocated_or_downloaded_copy_is_elsewhere() {
+        assert_eq!(location_of(Path::new("/private/var/folders/x/AppTranslocation/ABC/d/Jot.app/Contents/MacOS/jot")), "elsewhere");
+        assert_eq!(location_of(Path::new("/Users/a/Downloads/Jot.app/Contents/MacOS/jot")), "elsewhere");
+    }
 }

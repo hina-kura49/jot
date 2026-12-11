@@ -8,7 +8,8 @@ import { useApp } from '@/store/app'
 import { activeView } from '@/editor/registry'
 import { CommandPalette } from './CommandPalette'
 import { findAgain, openFind } from './find-store'
-import { FirstLaunch } from './FirstLaunch'
+import { Welcome } from './Welcome'
+import { useWelcome } from './welcome-store'
 import { openPalette, togglePalette } from './palette-store'
 import { exportOpenPageHtml } from './export-html'
 import { exportOpenPage } from './export-pdf'
@@ -25,6 +26,13 @@ export function App() {
   const toggleSidebar = useApp((s) => s.toggleSidebar)
 
   const handleExternalChange = useApp((s) => s.handleExternalChange)
+  const welcomeOpen = useWelcome((s) => s.open)
+
+  // First launch (or the notes folder could not be opened): show the welcome guide. When a folder
+  // could not be read, start at the page that picks one
+  useEffect(() => {
+    if (status === 'no-vault' && !useWelcome.getState().open) useWelcome.getState().show(useApp.getState().notice ? 1 : 0)
+  }, [status])
 
   useEffect(() => {
     void init()
@@ -54,28 +62,32 @@ export function App() {
   }, [status])
 
   const newPage = useApp((s) => s.newPage)
+  // Keyboard shortcuts of the notes screen are off while the welcome guide covers it
+  const active = status === 'ready' && !welcomeOpen
   useShortcut({ key: '\\', mod: true }, toggleSidebar)
   // 新規ページ(開いているページと同じフォルダ) / 子ページ
-  useShortcut({ key: 'n', mod: true }, () => void newPage('sibling'), status === 'ready')
-  useShortcut({ key: 'n', mod: true, shift: true }, () => void newPage('child'), status === 'ready')
+  useShortcut({ key: 'n', mod: true }, () => void newPage('sibling'), active)
+  useShortcut({ key: 'n', mod: true, shift: true }, () => void newPage('child'), active)
   // コマンドパレット。⌘P(ページへ移動)も同じパレットを開く
-  useShortcut({ key: 'k', mod: true }, togglePalette, status === 'ready')
-  useShortcut({ key: 'p', mod: true }, openPalette, status === 'ready')
+  useShortcut({ key: 'k', mod: true }, togglePalette, active)
+  useShortcut({ key: 'p', mod: true }, openPalette, active)
   // ⌘F: ページを開いていればページの中を探す。開いていなければ保管庫全体を探す(パレット)
-  useShortcut({ key: 'f', mod: true }, () => (activeView() ? openFind() : openPalette()), status === 'ready')
-  useShortcut({ key: 'g', mod: true }, () => findAgain(1), status === 'ready')
-  useShortcut({ key: 'g', mod: true, shift: true }, () => findAgain(-1), status === 'ready')
-  useShortcut({ key: 'e', mod: true, shift: true }, exportOpenPage, status === 'ready')
-  useShortcut({ key: 'h', mod: true, shift: true }, exportOpenPageHtml, status === 'ready')
+  useShortcut({ key: 'f', mod: true }, () => (activeView() ? openFind() : openPalette()), active)
+  useShortcut({ key: 'g', mod: true }, () => findAgain(1), active)
+  useShortcut({ key: 'g', mod: true, shift: true }, () => findAgain(-1), active)
+  useShortcut({ key: 'e', mod: true, shift: true }, exportOpenPage, active)
+  useShortcut({ key: 'h', mod: true, shift: true }, exportOpenPageHtml, active)
 
   if (status === 'loading') return null
-  if (status === 'no-vault') return <FirstLaunch />
+  // No notes folder yet: the welcome guide is the whole window (it stays open after a folder is chosen)
+  if (status === 'no-vault') return <Welcome />
 
   return (
     <div className="relative flex h-full overflow-hidden">
       <Sidebar collapsed={sidebarCollapsed} />
       <PageView />
       <CommandPalette />
+      {welcomeOpen && <Welcome />}
     </div>
   )
 }

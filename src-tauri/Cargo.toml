@@ -37,6 +37,10 @@ objc2-web-kit = { version = "0.3", features = ["WKWebView", "objc2-app-kit"] }
 [target.'cfg(not(target_os = "macos"))'.dependencies]
 tauri-plugin-single-instance = "2"
 
+[dev-dependencies]
+# Temporary folders for the tests of the suggested notes folder (vault.rs)
+tempfile = "3"
+
 [features]
 # core/ につなぐ(npm run app:core)。付けないときは core をビルドしない(MockBackend で動かすときに、core の編集途中の状態に左右されない)
 core = ["dep:jot-core", "dep:notify", "dep:ts-rs"]

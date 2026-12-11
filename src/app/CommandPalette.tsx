@@ -8,6 +8,7 @@ import { usePresence } from '@/lib/presence'
 import { useApp } from '@/store/app'
 import type { PageRow, PaletteCommand } from './palette-search'
 import { closePalette, search, setPaletteInput, usePalette } from './palette-store'
+import { useWelcome } from './welcome-store'
 import { exportOpenPageHtml } from './export-html'
 import { exportOpenPage } from './export-pdf'
 import { toggleVim, vimEnabled } from '@/editor/vim/settings'
@@ -52,6 +53,7 @@ export function CommandPalette() {
     else if (c.id === 'new-child') void app.newPage('child')
     else if (c.id === 'toggle-sidebar') app.toggleSidebar()
     else if (c.id === 'open-guide') void app.openGuide()
+    else if (c.id === 'open-welcome') useWelcome.getState().show()
     else if (c.id === 'export-pdf') exportOpenPage()
     else if (c.id === 'export-html') exportOpenPageHtml()
     else if (c.id === 'toggle-vim') {

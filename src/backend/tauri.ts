@@ -77,6 +77,14 @@ export class TauriBackend implements Backend {
     if (vault !== null) this.vault = vault
     return vault
   }
+  suggestedVault(): Promise<string> {
+    return call<string>('suggested_vault')
+  }
+  async openSuggestedVault(): Promise<string> {
+    const vault = await call<string>('open_suggested_vault')
+    this.vault = vault
+    return vault
+  }
   listTree(): Promise<TreeNode[]> {
     return call<TreeNode[]>('list_tree')
   }

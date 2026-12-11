@@ -85,3 +85,13 @@ function subscribe(event: string, handler: () => Promise<void>): () => void {
     unlisten?.()
   }
 }
+
+/** Where the app runs from (see app_location in src-tauri/src/lib.rs). In the browser it counts as installed */
+export async function appLocation(): Promise<'applications' | 'disk-image' | 'elsewhere'> {
+  if (!isTauri) return 'applications'
+  try {
+    return await invoke<'applications' | 'disk-image' | 'elsewhere'>('app_location')
+  } catch {
+    return 'applications'
+  }
+}

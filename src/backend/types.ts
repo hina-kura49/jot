@@ -78,6 +78,10 @@ export type PickedFile = { name: string; bytes: Uint8Array }
 export interface Backend {
   currentVault(): Promise<string | null> // 前回開いた保管庫。なければ null
   openVault(): Promise<string | null> // フォルダ選択。キャンセルなら null
+  /** Where openSuggestedVault would put the notes (Documents/Jot), as an absolute path */
+  suggestedVault(): Promise<string>
+  /** Create Documents/Jot if it is missing (an existing folder is reused untouched) and open it. Returns its path */
+  openSuggestedVault(): Promise<string>
   listTree(): Promise<TreeNode[]> // 並び順はバックエンドが決める。並べ替えない
   readPage(path: string): Promise<{ content: string; version: string }>
   writePage(path: string, content: string, baseVersion: string): Promise<WriteResult>
