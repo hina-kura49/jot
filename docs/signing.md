@@ -25,7 +25,8 @@ signed but not notarized.
 2. `tauri build` gets `APPLE_SIGNING_IDENTITY` (and `APPLE_API_KEY`, `APPLE_API_ISSUER`,
    `APPLE_API_KEY_PATH` for notarization). Tauri signs the app with `hardenedRuntime: true` and a secure
    timestamp, then notarizes and staples Jot.app.
-3. The DMG is signed with `codesign --timestamp`, notarized with `scripts/signing/notarize.sh`
+3. `scripts/make-dmg.sh` wraps the stapled Jot.app in the DMG (layout from `bundle.macOS.dmg`).
+4. The DMG is signed with `codesign --timestamp`, notarized with `scripts/signing/notarize.sh`
    (`xcrun notarytool submit --wait`) and stapled. `spctl -a -vv` must report
    `source=Notarized Developer ID` for both the app and the DMG.
 

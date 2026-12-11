@@ -67,8 +67,9 @@ Optional Vim keybindings (`NORMAL` / `INSERT`, motions like `b` and `o`) that ke
 
 **macOS**
 
-1. [Download the .dmg](https://github.com/hina-kura49/jot/releases/latest/download/Jot-macos-universal.dmg) and drag **Jot** into Applications.
-2. Open Jot. It's signed with a Developer ID and notarized by Apple; the first time, macOS asks you to confirm opening an app downloaded from the internet.
+1. [Download the .dmg](https://github.com/hina-kura49/jot/releases/latest/download/Jot-macos-universal.dmg) and open it.
+2. In the window that opens, drag **Jot** onto the **Applications** folder next to it, then eject the DMG.
+3. Open Jot from Applications. It's signed with a Developer ID and notarized by Apple; the first time, macOS asks you to confirm opening an app downloaded from the internet.
 
 **Linux**
 
@@ -104,7 +105,13 @@ npm install
 
 ```sh
 npm run build:app   # → src-tauri/target/release/bundle/macos/Jot.app
+./scripts/make-dmg.sh src-tauri/target/release/bundle/macos/Jot.app Jot.dmg   # optional: the installer DMG
 ```
+
+The DMG window (Jot, an arrow and the Applications link) is set in `bundle.macOS.dmg` of `src-tauri/tauri.conf.json`.
+Its background is `src-tauri/dmg/background.svg`; `swift scripts/dmg/render-background.swift` renders the 1x/2x PNGs
+and the TIFF the config points to. `make-dmg.sh` installs [dmgbuild](https://dmgbuild.readthedocs.io) into a venv on
+first use.
 
 **Linux (Ubuntu / GNOME)**
 

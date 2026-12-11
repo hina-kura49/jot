@@ -24,7 +24,8 @@ jobs:
         include:
           - os: macos-latest
             target: universal-apple-darwin
-            bundles: app,dmg
+            # The DMG is made by scripts/make-dmg.sh below, not by Tauri (see there).
+            bundles: app
           - os: ubuntu-22.04
             target: x86_64-unknown-linux-gnu
             bundles: deb,appimage
@@ -82,6 +83,15 @@ jobs:
           unset NOTARY_KEY_ID NOTARY_ISSUER_ID NOTARY_KEY_P8_BASE64
           npx tauri build --features core --target ${{ matrix.target }} --bundles ${{ matrix.bundles }}
           rm -f "$RUNNER_TEMP"/AuthKey_*.p8
+
+      # Jot on the left, an Applications link on the right, an arrow and "drag to Applications" in between, as set in
+      # bundle.macOS.dmg of tauri.conf.json. Tauri's own DMG step skips that layout when CI=true (it scripts Finder),
+      # so the DMG is built with dmgbuild, which writes the layout itself and needs no Finder on the runner.
+      - name: Build the DMG
+        if: runner.os == 'macOS'
+        run: |
+          B=src-tauri/target/${{ matrix.target }}/release/bundle
+          ./scripts/make-dmg.sh "$B/macos/Jot.app" "$B/dmg/Jot-macos-universal.dmg"
 
       # Tauri notarizes the .app; the .dmg around it is signed, notarized and stapled here.
       - name: Notarize the DMG
