@@ -75,7 +75,38 @@ Optional Vim keybindings (`NORMAL` / `INSERT`, motions like `b` and `o`) that ke
 
 Download the [AppImage](https://github.com/hina-kura49/jot/releases/latest/download/Jot-linux-x86_64.AppImage) (`chmod +x` it and run) or the [.deb](https://github.com/hina-kura49/jot/releases/latest/download/Jot-linux-amd64.deb) (`sudo apt install ./Jot-linux-amd64.deb`).
 
-On first launch, pick the folder to use as your vault. An empty folder gets a short getting-started note (in English or Japanese, following your system language); a folder that already has notes is left untouched.
+On first launch, a short welcome guide picks the folder for your notes (your vault): **Create it for me** makes `~/Documents/Jot`, or choose any folder. An empty folder gets a short getting-started note (in English or Japanese, following your system language); a folder that already has notes is left untouched.
+
+## Getting started
+
+New to apps like this? The [getting-started guide](https://hina-kura49.github.io/jot/guide.html) walks through every step with a video. No terminal, no account.
+
+1. **Install.** [Download Jot](https://github.com/hina-kura49/jot/releases/latest/download/Jot-macos-universal.dmg), open the file and drag **Jot** onto **Applications**.
+   <p><img src="docs/images/install-drag.gif" width="480" alt="Dragging the Jot icon onto the Applications folder in the window that opens"></p>
+2. **Open.** Open Jot from Launchpad or Applications. The first time, click **Open** when your Mac asks about an app from the internet.
+3. **Choose where your notes live.** The welcome guide checks that Jot is installed, then **Create it for me** makes a “Jot” folder in Documents and shows a ✓.
+4. **Write.** Everything saves as you type. `#` and a space makes a heading, `/` opens a menu, `⌘K` searches, and `⌃⌥Space` jots something down from any app.
+
+<p align="center">
+  <img src="docs/images/getting-started-en.gif" width="720" alt="The welcome guide: Next, Create it for me (a check appears: Notes are saved in Documents › Jot), then the pages about writing, searching and quick capture, and Start writing">
+</p>
+
+To see the guide again, press `⌘K` and type “welcome”.
+
+### はじめての使い方（日本語）
+
+ターミナルもアカウントも要りません。手順ごとの動画は[はじめての人向けの手順](https://hina-kura49.github.io/jot/guide.ja.html)にあります。
+
+1. **入れる。** [Jot をダウンロード](https://github.com/hina-kura49/jot/releases/latest/download/Jot-macos-universal.dmg)してファイルを開き、**Jot** のアイコンを **Applications**（アプリケーション）へドラッグします。
+2. **開く。** Launchpad か「アプリケーション」から Jot を開きます。はじめての 1 回だけ、Mac が「インターネットからダウンロードされたアプリです」と聞くので **開く** を押します。
+3. **ノートを置く場所を決める。** 案内の 2 枚目で **おすすめの場所に作る** を押すと、「書類」の中に「Jot」フォルダができ、✓ が出ます。好きなフォルダを選んでもかまいません。中のファイルを書きかえたり消したりはしません。
+4. **書く。** 書いたそばから自動で保存されます。行の頭で `#` と空白を打つと見出し、`/` でメニュー、`⌘K` で検索、`⌃⌥Space` でどのアプリからでもすぐにメモできます。
+
+<p align="center">
+  <img src="docs/images/getting-started-ja.gif" width="720" alt="案内の操作: 次へ、おすすめの場所に作る（ここに保存します: 書類 › Jot と ✓ が出る）、書く・探す・すぐにメモするのページ、はじめる">
+</p>
+
+案内をもう一度見るときは、`⌘K` を押して「案内」と打ちます。
 
 ## Shortcuts
 
