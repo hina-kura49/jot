@@ -27,6 +27,8 @@ export type Notice = { id: number; tone: 'warning' | 'info'; title: string; body
 type AppState = {
   /** loading: 起動中 / no-vault: 初回起動(保管庫未選択) / ready: 使える */
   status: 'loading' | 'no-vault' | 'ready'
+  /** Absolute path of the open notes folder (null until one is open) */
+  vaultPath: string | null
   tree: TreeNode[]
   recent: PageMeta[]
   /** サイドバーで選ばれているページ。クリックした瞬間に変わる */
@@ -46,6 +48,8 @@ type AppState = {
 
   init(): Promise<void>
   openVault(): Promise<void>
+  /** Create Documents/Jot (or reuse it untouched) and open it, without a folder dialog */
+  openSuggestedVault(): Promise<void>
   /** 使い方のノートを開く。なければ保管庫の直下に作る */
   openGuide(): Promise<void>
   refreshTree(): Promise<void>
@@ -105,8 +109,36 @@ const findNode = (nodes: TreeNode[], path: string): TreeNode | null => {
   return null
 }
 
+/**
+ * Open another notes folder (picked in a dialog, or the suggested one) and load it.
+ * open() returns null when the user cancelled. An empty folder gets the getting-started note.
+ */
+async function switchVault(get: () => AppState, set: (partial: Partial<AppState>) => void, open: () => Promise<string | null>): Promise<void> {
+  try {
+    // 選び直す前に、いまの保管庫の未保存の変更を保存し終える
+    await flushActive()
+    const vault = await open()
+    if (vault === null) return
+    // 前の保管庫のページを残さない
+    get().closePage()
+    set({ tree: [], recent: [], cache: {}, selectedPath: null })
+    await get().init()
+    // 空のフォルダを選んだときは、使い方のノートを1枚作って開く(すでにノートがあるフォルダには何も足さない)
+    if (get().status === 'ready' && get().tree.length === 0) await get().openGuide()
+  } catch (e) {
+    // 選んだフォルダを開けなかったときは、いまの保管庫のまま(切り替えは開けた後にだけ行う)
+    if (isBackendError(e, 'indexOverlapsVault')) {
+      logError('openVault', toBackendError(e))
+      get().showNotice({ tone: 'warning', title: 'このフォルダは保管庫にできません。別のフォルダを選んでください。', actions: [] })
+      return
+    }
+    get().showNotice({ tone: 'warning', title: 'フォルダを開けませんでした', body: errorText('openVault', e), actions: [] })
+  }
+}
+
 export const useApp = create<AppState>()((set, get) => ({
   status: 'loading',
+  vaultPath: null,
   tree: [],
   recent: [],
   selectedPath: null,
@@ -122,14 +154,14 @@ export const useApp = create<AppState>()((set, get) => ({
     try {
       const vault = await backend().currentVault()
       if (vault === null) {
-        set({ status: 'no-vault' })
+        set({ status: 'no-vault', vaultPath: null })
         return
       }
       const [tree, recent] = await Promise.all([backend().listTree(), backend().recentPages(RECENT_LIMIT)])
-      set({ status: 'ready', tree, recent })
+      set({ status: 'ready', vaultPath: vault, tree, recent })
     } catch (e) {
       // 保管庫を読めない(フォルダが移動・削除された、権限がないなど)。初回起動の画面で、選び直すか、もう一度試してもらう
-      set({ status: 'no-vault', tree: [], recent: [] })
+      set({ status: 'no-vault', vaultPath: null, tree: [], recent: [] })
       get().showNotice({
         tone: 'warning',
         title: '保管庫を開けませんでした',
@@ -143,26 +175,11 @@ export const useApp = create<AppState>()((set, get) => ({
   },
 
   async openVault() {
-    try {
-      // 選び直す前に、いまの保管庫の未保存の変更を保存し終える
-      await flushActive()
-      const vault = await backend().openVault()
-      if (vault === null) return
-      // 前の保管庫のページを残さない
-      get().closePage()
-      set({ tree: [], recent: [], cache: {}, selectedPath: null })
-      await get().init()
-      // 空のフォルダを選んだときは、使い方のノートを1枚作って開く(すでにノートがあるフォルダには何も足さない)
-      if (get().status === 'ready' && get().tree.length === 0) await get().openGuide()
-    } catch (e) {
-      // 選んだフォルダを開けなかったときは、いまの保管庫のまま(切り替えは開けた後にだけ行う)
-      if (isBackendError(e, 'indexOverlapsVault')) {
-        logError('openVault', toBackendError(e))
-        get().showNotice({ tone: 'warning', title: 'このフォルダは保管庫にできません。別のフォルダを選んでください。', actions: [] })
-        return
-      }
-      get().showNotice({ tone: 'warning', title: 'フォルダを開けませんでした', body: errorText('openVault', e), actions: [] })
-    }
+    await switchVault(get, set, () => backend().openVault())
+  },
+
+  async openSuggestedVault() {
+    await switchVault(get, set, () => backend().openSuggestedVault())
   },
 
   async openGuide() {

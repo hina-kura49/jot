@@ -56,6 +56,12 @@ export class CaptureRelayBackend implements Backend {
   openVault(): Promise<string | null> {
     return unsupported('openVault')
   }
+  suggestedVault(): Promise<string> {
+    return unsupported('suggestedVault')
+  }
+  openSuggestedVault(): Promise<string> {
+    return unsupported('openSuggestedVault')
+  }
   listTree(): Promise<TreeNode[]> {
     return unsupported('listTree')
   }

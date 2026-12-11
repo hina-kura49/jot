@@ -91,6 +91,54 @@ pub async fn open_vault(app: AppHandle, state: State<'_, VaultState>) -> CmdResu
     open_at(&app, &state, root).await.map(Some)
 }
 
+/// Name of the folder that "Create it for me" makes inside the user's Documents folder.
+const SUGGESTED_FOLDER: &str = "Jot";
+
+/// Where "Create it for me" would put the notes (shown under "Details" in the welcome guide).
+#[tauri::command]
+pub async fn suggested_vault(app: AppHandle) -> CmdResult<String> {
+    Ok(display(&documents_dir(&app)?.join(SUGGESTED_FOLDER)))
+}
+
+/// Create (or reuse) the suggested folder in Documents and open it, without a folder dialog.
+/// An existing folder is opened as it is: nothing inside it is changed or removed.
+#[tauri::command]
+pub async fn open_suggested_vault(app: AppHandle, state: State<'_, VaultState>) -> CmdResult<String> {
+    let documents = documents_dir(&app)?;
+    let root = prepare_suggested_vault(&documents)
+        .map_err(|e| IpcError::io(format!("could not create the notes folder: {e}")))?;
+    open_at(&app, &state, root).await
+}
+
+fn documents_dir(app: &AppHandle) -> CmdResult<PathBuf> {
+    app.path()
+        .document_dir()
+        .or_else(|_| app.path().home_dir())
+        .map_err(|e| IpcError::io(format!("could not find the Documents folder: {e}")))
+}
+
+/// Pick the folder for "Create it for me" inside `documents`.
+/// - `Jot` exists as a folder: reuse it (its contents are left untouched).
+/// - `Jot` does not exist: create it.
+/// - `Jot` is a file (or something else that is not a folder): try `Jot 2`, `Jot 3`, … the same way.
+pub(crate) fn prepare_suggested_vault(documents: &Path) -> std::io::Result<PathBuf> {
+    fs::create_dir_all(documents)?;
+    for n in 1..100 {
+        let name = if n == 1 { SUGGESTED_FOLDER.to_string() } else { format!("{SUGGESTED_FOLDER} {n}") };
+        let candidate = documents.join(name);
+        match fs::symlink_metadata(&candidate) {
+            Ok(meta) if meta.is_dir() => return Ok(candidate),
+            Ok(_) => continue,
+            Err(e) if e.kind() == std::io::ErrorKind::NotFound => {
+                fs::create_dir(&candidate)?;
+                return Ok(candidate);
+            }
+            Err(e) => return Err(e),
+        }
+    }
+    Err(std::io::Error::other("no free folder name"))
+}
+
 async fn open_at(app: &AppHandle, state: &State<'_, VaultState>, root: PathBuf) -> CmdResult<String> {
     let index_dir = index_dir_for(app, &root)?;
     let opened_root = root.clone();
@@ -521,5 +569,45 @@ mod tests {
     fn 索引のフォルダの名前は場所ごとに変わり_同じ場所なら同じ() {
         assert_eq!(fnv1a(b"/Users/a/notes"), fnv1a(b"/Users/a/notes"));
         assert_ne!(fnv1a(b"/Users/a/notes"), fnv1a(b"/Users/b/notes"));
+    }
+
+    #[test]
+    fn suggested_vault_is_created_when_missing() {
+        let tmp = tempfile::tempdir().unwrap();
+        let docs = tmp.path().join("Documents");
+        let root = prepare_suggested_vault(&docs).unwrap();
+        assert_eq!(root, docs.join("Jot"));
+        assert!(root.is_dir());
+        assert_eq!(fs::read_dir(&root).unwrap().count(), 0);
+    }
+
+    #[test]
+    fn suggested_vault_reuses_an_existing_folder_and_keeps_its_notes() {
+        let tmp = tempfile::tempdir().unwrap();
+        let existing = tmp.path().join("Jot");
+        fs::create_dir(&existing).unwrap();
+        fs::write(existing.join("mine.md"), "# keep me\n").unwrap();
+        let root = prepare_suggested_vault(tmp.path()).unwrap();
+        assert_eq!(root, existing);
+        assert_eq!(fs::read_to_string(existing.join("mine.md")).unwrap(), "# keep me\n");
+        assert_eq!(fs::read_dir(&root).unwrap().count(), 1);
+    }
+
+    #[test]
+    fn suggested_vault_never_replaces_a_file_with_the_same_name() {
+        let tmp = tempfile::tempdir().unwrap();
+        fs::write(tmp.path().join("Jot"), "not a folder").unwrap();
+        let root = prepare_suggested_vault(tmp.path()).unwrap();
+        assert_eq!(root, tmp.path().join("Jot 2"));
+        assert!(root.is_dir());
+        assert_eq!(fs::read_to_string(tmp.path().join("Jot")).unwrap(), "not a folder");
+    }
+
+    #[test]
+    fn suggested_vault_is_stable_across_calls() {
+        let tmp = tempfile::tempdir().unwrap();
+        let first = prepare_suggested_vault(tmp.path()).unwrap();
+        let second = prepare_suggested_vault(tmp.path()).unwrap();
+        assert_eq!(first, second);
     }
 }

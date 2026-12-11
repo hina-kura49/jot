@@ -13,6 +13,9 @@ import {
   type WriteResult,
 } from './types'
 
+/** The folder "Create it for me" opens in the mock (Documents/Jot of a sample user) */
+export const MOCK_SUGGESTED_VAULT = '/Users/you/Documents/Jot'
+
 export type MockOptions = {
   /** 前回開いた保管庫。null なら初回起動(フォルダ未選択)の状態 */
   vault?: string | null
@@ -107,6 +110,17 @@ export class MockBackend implements Backend {
   async openVault(): Promise<string | null> {
     await this.delay()
     this.vault = MOCK_VAULT
+    return this.vault
+  }
+
+  async suggestedVault(): Promise<string> {
+    await this.delay()
+    return MOCK_SUGGESTED_VAULT
+  }
+
+  async openSuggestedVault(): Promise<string> {
+    await this.delay()
+    this.vault = MOCK_SUGGESTED_VAULT
     return this.vault
   }
 

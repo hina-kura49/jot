@@ -63,6 +63,23 @@ kbd { border: 1px solid #d5dbe4; border-bottom-width: 2px; background: #fff; }
 .footer p { margin: 6px 0; }
 .footer img { width: 18px; height: 18px; border-radius: 5px; vertical-align: -3px; }
 
+/* Getting-started guide (guide.html, guide.ja.html) */
+.guide-hero h1 { font-size: clamp(36px, 6vw, 60px); margin-top: 10px; }
+.toc { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 24px; }
+.toc a { padding: 6px 14px; border: 1px solid var(--line); border-radius: 999px; background: #fff; font-size: 14px; }
+.checks { max-width: 760px; margin: 0 auto; padding-left: 22px; color: var(--sub); }
+.checks li { margin: 6px 0; }
+.gsteps { list-style: none; margin: 0; padding: 0; }
+.gstep { display: grid; grid-template-columns: 1fr 1.2fr; gap: clamp(20px, 4vw, 48px); align-items: center; margin: 0 0 56px; }
+.gstep h3 { margin: 0 0 10px; font-size: 24px; letter-spacing: -0.01em; }
+.gstep p { margin: 0 0 10px; color: var(--sub); }
+.gstep .glead { color: var(--fg); font-weight: 600; }
+.gnum { display: inline-grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: var(--accent); color: #fff !important; font-weight: 700; }
+.gstep figure { margin: 0; }
+.gstep img, .gstep video { display: block; width: 100%; border-radius: 14px; border: 1px solid var(--line); box-shadow: 0 24px 50px -30px #0f172a55; background: #fff; }
+.faq ul { margin: 10px 0 0; padding-left: 20px; color: var(--sub); }
+@media (max-width: 760px) { .gstep { grid-template-columns: 1fr; } }
+
 @media (max-width: 760px) {
   .nav nav a:not(:last-child) { display: none; }
   .feature, .feature.rev { grid-template-columns: 1fr; }

@@ -6,6 +6,7 @@ import { MockBackend } from '@/backend/mock'
 import { useApp } from '@/store/app'
 import { CommandPalette } from '../CommandPalette'
 import { closePalette, openPalette } from '../palette-store'
+import { useWelcome } from '../welcome-store'
 import { PaletteSearch, type PaletteResults } from '../palette-search'
 
 // cmdk が使う、jsdom にない API
@@ -165,6 +166,17 @@ describe('コマンドパレット', () => {
     const open = vi.spyOn(useApp.getState(), 'openPage')
     fireEvent.keyDown(input(), { key: 'Enter' })
     expect(open).toHaveBeenCalledTimes(1)
+  })
+
+  it('the welcome guide can be opened again from the palette', async () => {
+    render(<CommandPalette />)
+    act(() => openPalette())
+    fireEvent.change(input(), { target: { value: 'welcome' } })
+    await act(async () => mock.answer('welcome', []))
+    fireEvent.click(screen.getByText('はじめての案内を見る(Welcome)'))
+    expect(useWelcome.getState().open).toBe(true)
+    expect(useWelcome.getState().page).toBe(0)
+    useWelcome.getState().close()
   })
 
   it('当たったものがなければ「見つからない」を出す', async () => {
